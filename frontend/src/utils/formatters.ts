@@ -73,3 +73,29 @@ export const STATUS_STYLES: Record<RideStatus, { bg: string; text: string; dot: 
     label: 'Cancelled',
   },
 }
+
+export function sortRidesNewestFirst<T extends { created_at?: string | null }>(
+  rides: T[]
+): T[] {
+  return rides
+    .map((ride, index) => ({
+      ride,
+      index,
+      timestamp: ride.created_at ? Date.parse(ride.created_at) : NaN,
+    }))
+    .sort((a, b) => {
+      const aValid = Number.isFinite(a.timestamp)
+      const bValid = Number.isFinite(b.timestamp)
+
+      // Valid dates always appear before missing or invalid dates.
+      if (aValid && !bValid) return -1
+      if (!aValid && bValid) return 1
+
+      // Preserve original order when both dates are invalid.
+      if (!aValid && !bValid) return a.index - b.index
+
+      // Newest date first.
+      return b.timestamp - a.timestamp || a.index - b.index
+    })
+    .map((item) => item.ride)
+}

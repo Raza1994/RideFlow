@@ -14,7 +14,11 @@ import { StatusBadge } from '../components/StatusBadge'
 import { VehicleSelector } from '../components/VehicleSelector'
 import { getApiErrorMessage, ridesApi } from '../services/api'
 import type { LocationSuggestion, Ride, RoutePreviewResponse, VehicleType } from '../types'
-import { formatCurrency, formatDateTime } from '../utils/formatters'
+import {
+  formatCurrency,
+  formatDateTime,
+  sortRidesNewestFirst,
+} from '../utils/formatters'
 
 export function PassengerDashboard() {
   const [pickup, setPickup] = useState<LocationSuggestion | null>(null)
@@ -30,6 +34,7 @@ export function PassengerDashboard() {
   const [bookingError, setBookingError] = useState<string | null>(null)
 
   const [rides, setRides] = useState<Ride[]>([])
+  const sortedRides = sortRidesNewestFirst(rides)
   const [isLoadingRides, setIsLoadingRides] = useState(true)
   const [cancellingId, setCancellingId] = useState<number | null>(null)
 
@@ -296,7 +301,7 @@ export function PassengerDashboard() {
           </div>
         ) : (
           <div className="mt-4 divide-y divide-neutral-100">
-            {rides.map((ride) => {
+            {sortedRides.map((ride) => {
               const canCancel = ride.status === 'REQUESTED' || ride.status === 'ACCEPTED'
               return (
                 <div
